@@ -103,7 +103,24 @@ enyo.kind({
 					enyo.application.getSysUpdateService().closeAllUpdateAlerts();
 				}
 
-				if(!this.notChargingAlertShown && inResponse.USBName != "pc") { //we don't want this alert when connected PC.
+				if(inResponse.Full) {
+					// A full battery takes no charge from any charger, so a supply
+					// that delivers none to it is not one too weak to charge from.
+					// batteryd says so with "Full"; without this a full battery on
+					// such a supply raised "Device May Not Charge"
+					// (webOS-ports/meta-webos-ports#858).
+					if(this.notChargingAlertTimer) {
+						try{
+							clearTimeout(this.notChargingAlertTimer);
+						}catch(e) {}
+						this.notChargingAlertTimer = undefined;
+					}
+
+					if(enyo.windows.fetchWindow("NotChargingAlert")) {
+						enyo.windows.fetchWindow("NotChargingAlert").close();
+					}
+				}
+				else if(!this.notChargingAlertShown && inResponse.USBName != "pc") { //we don't want this alert when connected PC.
 					this.notChargingAlertTimer = setTimeout(enyo.bind(this, "showNotChargingAlert"), 2000);
 					this.notChargingAlertShown = true;
 				}
